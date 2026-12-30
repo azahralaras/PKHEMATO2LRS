@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PK 2 HEMATO — Hemostasis</title>
+<style>
+:root{--red:#a80722;--red2:#d7193f;--dark:#260912;--ink:#27151a;--muted:#755b62;--pink:#fff0f2;--line:#f0cbd2;--paper:#fffafb;--white:#fff;--green:#147a4b}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 10% 0%,#5a0a1d 0,#240711 42%,#16040a 100%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:rgba(31,4,12,.94);backdrop-filter:blur(12px);color:white;border-bottom:1px solid #6d2435}
+.top{max-width:1120px;margin:auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:18px}.brand span{color:#ff9cac}.tag{font-size:11px;color:#f6bdc7;letter-spacing:1px}
+.progress{height:4px;background:#501321}.bar{height:4px;background:#ff4969;width:0;transition:.25s}
+main{max-width:1000px;margin:30px auto;padding:0 18px 110px}
+.slide{display:none;min-height:68vh;background:var(--paper);border:1px solid #f5d9de;border-radius:24px;padding:clamp(22px,4vw,46px);box-shadow:0 24px 70px #0005;animation:in .25s ease}
+.slide.active{display:block}@keyframes in{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;font-weight:800;color:var(--red2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(34px,7vw,66px);line-height:1.02;margin:8px 0 16px;color:#fff}
+h2{font-size:clamp(25px,4vw,38px);color:var(--red);line-height:1.12;margin:0 0 20px}
+h3{font-size:18px;color:#7f1028;margin:22px 0 8px}
+p,li{font-size:16px;line-height:1.68} p{margin:8px 0 14px} ul,ol{padding-left:23px;margin:8px 0 16px}
+.subtitle{font-size:19px;color:#ffe0e6;max-width:650px;line-height:1.5}
+.cover{background:linear-gradient(135deg,#390817,#9f0b2b 58%,#d7193f);color:white;overflow:hidden;position:relative}
+.cover:after{content:"";position:absolute;width:300px;height:300px;border:35px solid #ffffff12;border-radius:50%;right:-80px;bottom:-100px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+.cover .kicker{color:#ffbdc9}.cover h2{color:white;font-size:20px;font-weight:500}
+.pill{display:inline-block;background:#ffe1e7;color:#9b102c;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;margin:4px 4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}
+.card strong{color:#94102a}.card p{margin:6px 0 0;font-size:14px}
+.callout{border-left:5px solid var(--red2);background:#fff0f2;padding:14px 17px;border-radius:0 13px 13px 0;margin:16px 0}
+.note{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;background:white;border-radius:12px;overflow:hidden}
+th{background:#8e1029;color:white;text-align:left}td,th{padding:11px 12px;border-bottom:1px solid #f0d9de;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:18px 0}
+.flow span{background:#ffe5e9;color:#8d1028;border:1px solid #edb9c4;border-radius:10px;padding:10px 12px;font-weight:800;text-align:center}
+.flow b{color:#c31a3b}
+.cheat{background:linear-gradient(135deg,#fff0f2,#ffe0e6);border:1px solid #eab5c0;border-radius:16px;padding:17px;margin:12px 0}
+.cheat strong{color:#8f1029}
+.quizbox{background:white;border:1px solid var(--line);padding:18px;border-radius:16px;margin:16px 0}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;font-weight:800}
+.option{display:block;width:100%;text-align:left;border:1px solid #e8c8cf;background:#fffafb;padding:12px 14px;border-radius:11px;margin:8px 0;font:inherit;color:var(--ink);cursor:pointer}
+.option:hover{border-color:#c31a3b;background:#fff0f2}.option.correct{border-color:#16804e;background:#e9f8ef}.option.wrong{border-color:#c31a3b;background:#ffe8ec}
+.feedback{display:none;padding:13px;border-radius:11px;background:#fff0f2;margin-top:12px;line-height:1.55;font-size:14px}.feedback.show{display:block}
+.controls{position:fixed;bottom:0;left:0;right:0;z-index:6;background:rgba(31,4,12,.96);border-top:1px solid #6d2435;padding:12px 18px}
+.ctrl{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+button.nav{border:0;border-radius:12px;padding:12px 18px;background:#d7193f;color:white;font-weight:800;font-size:14px;cursor:pointer}
+button.nav:disabled{opacity:.35;cursor:not-allowed}.counter{color:#ffdbe2;font-size:13px;font-weight:700}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:20px}.dot{width:7px;height:7px;border-radius:50%;background:#e8bdc6}.dot.on{background:#bd1234;width:22px;border-radius:8px}
+.small{font-size:13px}.end{font-weight:800;color:#8e1029}
+@media(max-width:650px){main{margin:15px auto}.slide{border-radius:17px;min-height:72vh;padding:22px 18px}.grid{grid-template-columns:1fr}.ctrl{gap:6px}button.nav{padding:11px 13px}.counter{font-size:11px}p,li{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">PK 2 <span>HEMATO</span></div><div class="tag">MODUL INTERAKTIF • PATOLOGI KLINIK</div></div><div class="tag">HEMOSTASIS</div></div><div class="progress"><div class="bar" id="bar"></div></div></header>
+<main id="deck">
+
+<section class="slide cover active">
+<div class="kicker">Modul praktikum • Patologi Klinik</div>
+<h1>PK 2<br>HEMATO</h1>
+<h2>HEMOSTASIS & PEMERIKSAAN LABORATORIUM</h2>
+<p class="subtitle">Memahami cara tubuh menghentikan perdarahan, mengenali pemeriksaan laboratorium, dan menginterpretasikan pola hasil untuk mengarahkan diagnosis.</p>
+<div style="margin-top:28px"><span class="pill">Materi lengkap</span><span class="pill">Cheat sheet</span><span class="pill">15 soal ABCDE</span></div>
+<p class="note" style="color:#ffdce3;margin-top:38px">Gunakan tombol NEXT untuk berpindah seperti presentasi. Setiap halaman membahas satu topik.</p>
+</section>
+
+<section class="slide">
+<div class="kicker">01 • Konsep dasar</div><h2>Apa itu hemostasis?</h2>
+<p><b>Hemostasis</b> adalah proses fisiologis tubuh untuk menghentikan perdarahan saat pembuluh darah cedera, sekaligus menjaga darah tetap mengalir di dalam pembuluh darah yang utuh.</p>
+<div class="grid">
+<div class="card"><strong>Tujuan</strong><p>Menghentikan perdarahan dan mencegah kehilangan darah berlebihan.</p></div>
+<div class="card"><strong>Keseimbangan</strong><p>Mencegah perdarahan, tetapi juga mencegah bekuan terbentuk secara tidak semestinya.</p></div>
+<div class="card"><strong>Respons awal</strong><p>Pembuluh darah menyempit dan trombosit berkumpul di lokasi cedera.</p></div>
+<div class="card"><strong>Penguatan</strong><p>Faktor koagulasi membentuk fibrin untuk menstabilkan sumbat trombosit.</p></div>
+</div>
+<div class="callout"><b>Analogi:</b> trombosit seperti penutup sementara pada kebocoran pipa, sedangkan fibrin seperti jaring atau semen yang menguatkan penutup tersebut.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">02 • Komponen utama</div><h2>Tiga komponen hemostasis</h2>
+<div class="card"><strong>1. Pembuluh darah dan endotel</strong><p>Endotel menjaga darah tetap cair saat pembuluh utuh. Saat cedera, terjadi vasokonstriksi dan struktur subendotel terekspos sehingga trombosit dapat melekat.</p></div>
+<div class="card"><strong>2. Trombosit</strong><p>Keping darah yang membentuk sumbat awal. Fungsi utamanya adalah adhesi, aktivasi/sekresi, dan agregasi.</p></div>
+<div class="card"><strong>3. Faktor koagulasi</strong><p>Protein plasma yang aktif secara berurutan untuk menghasilkan trombin dan fibrin. Sebagian besar disintesis di hati.</p></div>
+<div class="callout">Gangguan pada salah satu komponen dapat menimbulkan perdarahan. Karena itu, hasil pemeriksaan harus dibaca bersama gejala dan riwayat pasien.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">03 • Endotel dan trombosit</div><h2>Peran endotel dan trombosit</h2>
+<h3>Endotel menghasilkan zat penting</h3>
+<ul><li><b>vWF:</b> membantu trombosit melekat pada kolagen yang terekspos dan membawa Faktor VIII.</li><li><b>Tissue Factor (TF):</b> memulai jalur koagulasi ekstrinsik.</li><li><b>t-PA:</b> mengaktifkan plasminogen menjadi plasmin dalam fibrinolisis.</li><li><b>Prostasiklin (PGI₂) dan NO:</b> menghambat aktivasi/agregasi trombosit pada permukaan endotel normal.</li></ul>
+<h3>Trombosit</h3>
+<p>Trombosit berasal dari fragmentasi sitoplasma megakariosit di sumsum tulang. Masa hidupnya sekitar 7–10 hari. Produksi terutama diatur trombopoietin yang terutama dibuat hati.</p>
+<div class="cheat"><strong>Hafalan:</strong> vWF = “Velcro” untuk melekatkan trombosit; TF = pemicu jalur ekstrinsik; t-PA = pemicu pemecahan fibrin.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">04 • Struktur trombosit</div><h2>Struktur dan granula trombosit</h2>
+<ul><li><b>Membran dan reseptor:</b> menerima sinyal serta berinteraksi dengan kolagen, vWF, dan trombosit lain.</li><li><b>Reseptor GPIb:</b> berikatan dengan vWF untuk adhesi.</li><li><b>Reseptor GPIIb/IIIa:</b> mengikat fibrinogen untuk menghubungkan trombosit saat agregasi.</li><li><b>Granula alfa:</b> mengandung vWF, fibrinogen, faktor koagulasi, dan growth factors.</li><li><b>Dense granules:</b> mengandung ADP, ATP, serotonin, dan Ca²⁺.</li><li><b>Sistem tubular padat:</b> menyimpan kalsium dan berperan dalam sintesis TXA₂.</li></ul>
+<div class="callout"><b>ADP</b> mengaktifkan trombosit lain. <b>TXA₂</b> mendorong agregasi dan vasokonstriksi. <b>Fibrinogen</b> menjadi jembatan antar trombosit melalui GPIIb/IIIa.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">05 • Tiga fase</div><h2>Tahapan hemostasis</h2>
+<div class="flow"><span>CEDERA PEMBULUH</span><b>→</b><span>HEMOSTASIS PRIMER</span><b>→</b><span>SEKUNDER</span><b>→</b><span>FIBRINOLISIS</span></div>
+<div class="grid">
+<div class="card"><strong>Primer</strong><p>Vasokonstriksi dan pembentukan sumbat trombosit sementara.</p></div>
+<div class="card"><strong>Sekunder</strong><p>Aktivasi faktor koagulasi dan pembentukan fibrin yang memperkuat sumbat.</p></div>
+<div class="card"><strong>Tersier/fibrinolisis</strong><p>Penguraian fibrin setelah pembuluh membaik agar aliran darah pulih.</p></div>
+<div class="card"><strong>Ingat</strong><p>Primer = platelet plug; sekunder = fibrin; tersier = penghancuran bekuan.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="kicker">06 • Hemostasis primer</div><h2>Vasokonstriksi, adhesi, aktivasi, agregasi</h2>
+<ol><li><b>Vasokonstriksi:</b> pembuluh menyempit untuk mengurangi aliran darah ke area cedera.</li><li><b>Adhesi:</b> kolagen subendotel terekspos; vWF menghubungkan kolagen dengan reseptor GPIb pada trombosit.</li><li><b>Aktivasi dan sekresi:</b> trombosit berubah bentuk dan melepaskan ADP, serotonin, serta menghasilkan TXA₂.</li><li><b>Agregasi:</b> GPIIb/IIIa mengikat fibrinogen sehingga trombosit saling terhubung membentuk platelet plug.</li></ol>
+<div class="cheat"><strong>Urutan hafalan: V–A–A–A</strong><br>Vasokonstriksi → Adhesi → Aktivasi → Agregasi.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">07 • Hemostasis sekunder</div><h2>Kaskade koagulasi</h2>
+<p>Koagulasi adalah rangkaian aktivasi faktor pembekuan. Jalur intrinsik dan ekstrinsik bertemu di Faktor X, lalu masuk ke jalur bersama.</p>
+<div class="grid">
+<div class="card"><strong>Jalur intrinsik</strong><p>XII → XI → IX bersama VIII, fosfolipid dan Ca²⁺ mengaktifkan X. Dinilai terutama oleh aPTT.</p></div>
+<div class="card"><strong>Jalur ekstrinsik</strong><p>Tissue Factor (III) bersama VII dan Ca²⁺ mengaktifkan X. Dinilai terutama oleh PT.</p></div>
+</div>
+<div class="flow"><span>Xa + Va</span><b>→</b><span>Protrombin (II)</span><b>→</b><span>Trombin (IIa)</span></div>
+<div class="flow"><span>Fibrinogen (I)</span><b>→</b><span>Fibrin</span><b>→</b><span>Faktor XIIIa menstabilkan</span></div>
+<div class="callout">Trombin mengubah fibrinogen menjadi fibrin. Faktor XIIIa membuat ikatan silang sehingga bekuan fibrin menjadi lebih stabil.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">08 • Fibrinolisis</div><h2>Hemostasis tersier: fibrinolisis</h2>
+<p>Fibrinolisis adalah proses penghancuran bekuan fibrin setelah pembuluh darah mengalami perbaikan.</p>
+<ol><li>Plasminogen adalah prekursor tidak aktif yang terdapat dalam plasma.</li><li>t-PA (dan u-PA) mengubah plasminogen menjadi plasmin.</li><li>Plasmin memotong fibrin menjadi fibrin degradation products (FDP).</li><li>Pemecahan fibrin yang telah mengalami cross-link menghasilkan D-dimer.</li></ol>
+<p>Proses ini dikendalikan oleh penghambat seperti α₂-antiplasmin dan PAI-1 agar bekuan tidak dihancurkan berlebihan.</p>
+<div class="cheat"><strong>Ingat:</strong> t-PA mengaktifkan plasminogen; plasmin memotong fibrin; D-dimer berasal dari fibrin cross-linked.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">09 • Pemeriksaan laboratorium</div><h2>Kapan pemeriksaan hemostasis dilakukan?</h2>
+<ul><li>Ada tanda perdarahan: mimisan, gusi berdarah, petekie, memar, atau perdarahan berulang.</li><li>Ada riwayat pribadi atau keluarga dengan gangguan perdarahan.</li><li>Evaluasi sebelum tindakan operasi atau prosedur invasif sesuai indikasi klinis.</li><li>Memantau terapi antikoagulan tertentu.</li><li>Dicurigai penyakit sistemik yang memengaruhi koagulasi, misalnya penyakit hati atau DIC.</li></ul>
+<h3>Tiga tahap pemeriksaan</h3>
+<div class="grid"><div class="card"><strong>Pra-analitik</strong><p>Identifikasi, persiapan, pengambilan, tabung, volume, dan transport sampel.</p></div><div class="card"><strong>Analitik</strong><p>Pemeriksaan sampel dengan metode dan alat sesuai SOP.</p></div><div class="card"><strong>Pasca-analitik</strong><p>Verifikasi, pelaporan, dan interpretasi hasil.</p></div><div class="card"><strong>Kesalahan sampel</strong><p>Tabung sitrat kurang terisi, bekuan pada sampel, atau hematokrit sangat tinggi dapat memengaruhi hasil koagulasi.</p></div></div>
+</section>
+
+<section class="slide">
+<div class="kicker">10 • Tes penyaring vaskuler</div><h2>Rumple Leed test</h2>
+<p><b>Tujuan:</b> menilai fragilitas atau ketahanan kapiler terhadap peningkatan tekanan intrakapiler.</p>
+<p><b>Prinsip:</b> manset dipertahankan pada tekanan di antara sistolik dan diastolik. Peningkatan tekanan kapiler dapat menyebabkan eritrosit keluar ke jaringan bila kapiler rapuh, sehingga timbul petekie.</p>
+<p><b>Interpretasi dalam materi praktikum:</b> positif bila ditemukan ≥10 petekie pada area berdiameter 5 cm (sekitar 2,5 cm² sesuai materi).</p>
+<div class="callout"><b>Petekie</b> adalah bintik perdarahan kecil pada kulit. Hasil Rumple Leed tidak spesifik untuk satu penyakit dan tidak boleh berdiri sendiri sebagai diagnosis.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">11 • Hitung trombosit</div><h2>Platelet count</h2>
+<p>Hitung trombosit mengukur jumlah keping darah per mikroliter darah. Pemeriksaan dapat dilakukan otomatis dengan hematology analyzer atau manual menggunakan kamar hitung; apusan darah tepi membantu memeriksa morfologi dan kemungkinan clumping.</p>
+<div class="cheat"><strong>Nilai rujukan umum:</strong> 150.000–450.000/µL. Selalu cocokkan dengan rentang rujukan laboratorium.</div>
+<table><tr><th>Kondisi</th><th>Makna</th><th>Contoh penyebab</th></tr><tr><td>Trombositopenia</td><td>&lt;150.000/µL</td><td>Produksi menurun, destruksi meningkat, konsumsi meningkat, dilusi.</td></tr><tr><td>Trombositosis</td><td>&gt;450.000/µL</td><td>Reaktif karena infeksi/inflamasi atau klonal karena kelainan mieloproliferatif.</td></tr></table>
+<p><b>Pseudotrombositopenia:</b> trombosit menggumpal, sering terkait EDTA, sehingga alat menghitung jumlah lebih rendah dari sebenarnya. Konfirmasi dengan apusan darah tepi dan/atau sampel antikoagulan alternatif sesuai SOP.</p>
+</section>
+
+<section class="slide">
+<div class="kicker">12 • Morfologi trombosit</div><h2>Apusan darah tepi</h2>
+<p>Apusan darah tepi membantu menilai distribusi, ukuran, bentuk trombosit, serta adanya penggumpalan. Pemeriksaan juga dapat menemukan trombosit besar atau giant platelet.</p>
+<table><tr><th>Perbesaran</th><th>Penilaian</th></tr><tr><td>Objektif 10×</td><td>Kualitas sediaan dan distribusi trombosit.</td></tr><tr><td>Objektif 40×</td><td>Morfologi dan ukuran trombosit.</td></tr><tr><td>Imersi 100×</td><td>Estimasi trombosit pada lapang pandang.</td></tr></table>
+<ul><li>Ukuran normal dalam materi: 1,5–3 µm.</li><li>Makrotrombosit: 3–7 µm.</li><li>Giant platelet: &gt;7 µm; dapat lebih besar dari eritrosit normal.</li></ul>
+<div class="callout">Estimasi pada materi praktikum: rata-rata trombosit per LPB imersi × 20.000 = perkiraan trombosit/µL. Ini hanya estimasi dan bukan pengganti hitung otomatis atau metode rujukan.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">13 • Bleeding time dan clotting time</div><h2>BT vs CT</h2>
+<div class="grid">
+<div class="card"><strong>Bleeding Time (BT)</strong><p>Mengukur waktu perdarahan berhenti setelah luka standar. Menggambarkan hemostasis primer: pembuluh darah dan trombosit.</p><p><b>Duke:</b> 1–3 menit (materi).<br><b>Ivy:</b> 1–6 menit (materi).</p></div>
+<div class="card"><strong>Clotting Time (CT)</strong><p>Mengukur waktu darah lengkap membentuk bekuan secara in vitro. Metode Lee-White menggunakan tabung kaca; metode slide memakai objek glass.</p><p><b>Slide:</b> 3–8 menit (materi).<br><b>Tabung:</b> 5–11 menit (materi).</p></div>
+</div>
+<p>BT memanjang dapat ditemukan pada trombositopenia, gangguan fungsi trombosit, atau penyakit von Willebrand. CT dapat memanjang pada gangguan faktor koagulasi, tetapi sensitivitas dan standardisasinya terbatas.</p>
+<div class="callout"><b>Catatan praktik modern:</b> BT dan CT merupakan pemeriksaan klasik yang memiliki keterbatasan. Keduanya tidak menggantikan pemeriksaan spesifik seperti hitung trombosit, PT, aPTT, dan evaluasi fungsi trombosit.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">14 • PT, aPTT, TT</div><h2>Pemeriksaan waktu koagulasi</h2>
+<table><tr><th>Tes</th><th>Menilai</th><th>Faktor utama</th><th>Nilai materi</th></tr>
+<tr><td><b>PT</b></td><td>Ekstrinsik + bersama</td><td>VII; X, V, II, I</td><td>10–15 detik</td></tr>
+<tr><td><b>aPTT</b></td><td>Intrinsik + bersama</td><td>XII, XI, IX, VIII; X, V, II, I</td><td>25–35 detik</td></tr>
+<tr><td><b>TT</b></td><td>Fase akhir: fibrinogen → fibrin</td><td>Fibrinogen dan respons terhadap trombin</td><td>15–20 detik</td></tr></table>
+<p><b>PT:</b> plasma sitrat diberi tromboplastin jaringan dan kalsium; waktu pembentukan bekuan diukur. PT/INR digunakan untuk pemantauan antagonis vitamin K seperti warfarin.</p>
+<p><b>aPTT:</b> plasma diberi aktivator kontak dan fosfolipid, lalu kalsium; menilai jalur intrinsik dan bersama. Dapat digunakan untuk memantau heparin tidak terfraksinasi sesuai protokol.</p>
+<p><b>TT:</b> trombin ditambahkan ke plasma; waktu pembentukan fibrin diukur. Memanjang pada gangguan kadar/fungsi fibrinogen, heparin, atau inhibitor trombin.</p>
+</section>
+
+<section class="slide">
+<div class="kicker">15 • Interpretasi PT/aPTT</div><h2>Pola hasil yang wajib dikuasai</h2>
+<table><tr><th>PT</th><th>aPTT</th><th>Pikirkan</th></tr><tr><td>Normal</td><td>Normal</td><td>Gangguan vaskuler/trombosit, vWD tertentu, atau kelainan yang tidak terdeteksi tes rutin.</td></tr><tr><td>Memanjang</td><td>Normal</td><td>Jalur ekstrinsik, terutama defisiensi Faktor VII; dapat juga efek awal antagonis vitamin K.</td></tr><tr><td>Normal</td><td>Memanjang</td><td>Hemofilia A/B, defisiensi XI, heparin, lupus anticoagulant, atau inhibitor faktor.</td></tr><tr><td>Memanjang</td><td>Memanjang</td><td>Jalur bersama, defisiensi multipel, penyakit hati berat, DIC, atau antikoagulan.</td></tr></table>
+<div class="cheat"><strong>Hafalan cepat:</strong> PT = “Pintu luar” (ekstrinsik); aPTT = “jalur dalam” (intrinsik). Keduanya bertemu di X.</div>
+<p class="note">Pola ini adalah petunjuk awal. Interpretasi harus mempertimbangkan obat, kualitas sampel, riwayat klinis, dan pemeriksaan lanjutan.</p>
+</section>
+
+<section class="slide">
+<div class="kicker">16 • Mixing study</div><h2>Membedakan defisiensi dan inhibitor</h2>
+<p>Mixing study dilakukan bila PT atau aPTT memanjang tanpa penjelasan yang cukup. Plasma pasien dicampur 1:1 dengan plasma normal, kemudian tes diulang segera dan/atau setelah inkubasi sesuai protokol.</p>
+<div class="grid">
+<div class="card"><strong>Koreksi</strong><p>Waktu kembali mendekati rentang normal → mendukung defisiensi faktor, karena plasma normal menyumbang faktor yang kurang.</p></div>
+<div class="card"><strong>Tidak terkoreksi</strong><p>Waktu tetap memanjang → mendukung adanya inhibitor atau pengaruh antikoagulan, misalnya lupus anticoagulant atau inhibitor faktor.</p></div>
+</div>
+<div class="callout"><b>Penting:</b> inhibitor faktor VIII dapat menunjukkan pola yang bergantung waktu dan suhu. Hasil mixing study perlu dinilai oleh laboratorium bersama tes konfirmasi.</div>
+<div class="cheat"><strong>Hafalan:</strong> “Ditambah plasma normal membaik = faktor kurang; tetap panjang = ada penghambat.”</div>
+</section>
+
+<section class="slide">
+<div class="kicker">17 • D-dimer dan parameter platelet</div><h2>D-dimer, MPV, PDW, IPF</h2>
+<p><b>D-dimer</b> adalah fragmen dari pemecahan fibrin yang sudah mengalami cross-link. Peningkatan menandakan pembentukan dan pemecahan fibrin, tetapi tidak spesifik untuk trombosis.</p>
+<ul><li>Dapat meningkat pada DVT, emboli paru, DIC, infeksi/inflamasi, kehamilan, usia lanjut, dan kondisi lain.</li><li>Nilai negatif dapat membantu menyingkirkan DVT/PE pada pasien dengan probabilitas klinis rendah atau tidak tinggi, sesuai algoritme dan assay.</li><li>Nilai rujukan sering sekitar &lt;500 ng/mL FEU, tetapi unit dan cut-off bergantung metode.</li></ul>
+<table><tr><th>Parameter</th><th>Arti</th><th>Nilai materi</th></tr><tr><td>MPV</td><td>Rata-rata volume trombosit</td><td>7,4–10,4 fL</td></tr><tr><td>PDW</td><td>Variasi ukuran trombosit</td><td>9–13 fL</td></tr><tr><td>IPF</td><td>Persentase trombosit imatur</td><td>1,1–6,1%</td></tr></table>
+</section>
+
+<section class="slide">
+<div class="kicker">18 • Fungsi trombosit</div><h2>Platelet aggregometry</h2>
+<p>Aggregometry menilai kemampuan trombosit untuk beragregasi setelah diberi agonis tertentu. Tes ini berguna saat dicurigai gangguan fungsi trombosit meskipun jumlah trombosit dapat normal.</p>
+<ul><li>Digunakan untuk mengevaluasi kelainan fungsi trombosit bawaan maupun didapat.</li><li>Dapat membantu evaluasi Glanzmann thrombasthenia, Bernard–Soulier syndrome, efek obat antiplatelet, dan gangguan terkait vWF.</li><li>Interpretasi bergantung jenis agonis, metode, dan kontrol laboratorium.</li></ul>
+<div class="callout"><b>Konsep kunci:</b> jumlah trombosit normal tidak menjamin fungsi trombosit normal.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">19 • Diagnosis klinis-laboratorium</div><h2>Membedakan pola perdarahan</h2>
+<table><tr><th>Petunjuk</th><th>Gangguan primer (vaskuler/trombosit)</th><th>Gangguan koagulasi</th></tr><tr><td>Lokasi</td><td>Kulit dan mukosa</td><td>Otot, jaringan dalam, sendi</td></tr><tr><td>Contoh</td><td>Petekie, purpura, epistaksis, gusi berdarah</td><td>Hematom dalam, hemartrosis</td></tr><tr><td>Lab awal</td><td>Hitung trombosit, apusan, evaluasi vWF/fungsi platelet</td><td>PT, aPTT, fibrinogen, mixing study</td></tr></table>
+<h3>Contoh penyakit</h3>
+<ul><li><b>Hemofilia A:</b> defisiensi Faktor VIII; PT normal, aPTT biasanya memanjang; perdarahan otot/sendi.</li><li><b>Hemofilia B:</b> defisiensi Faktor IX; pola mirip Hemofilia A.</li><li><b>Von Willebrand disease:</b> gangguan vWF; perdarahan mukokutan, PT normal, aPTT dapat normal atau memanjang.</li><li><b>ITP:</b> trombositopenia akibat destruksi imun; dapat muncul petekie dan perdarahan mukosa.</li><li><b>DIC:</b> aktivasi koagulasi sistemik dengan konsumsi trombosit/faktor; dapat ditemukan trombosit turun, PT/aPTT memanjang, D-dimer meningkat, fibrinogen menurun.</li></ul>
+</section>
+
+<section class="slide">
+<div class="kicker">20 • Alur pendekatan</div><h2>Bagaimana menilai pasien perdarahan?</h2>
+<div class="flow"><span>ANAMNESIS + PEMERIKSAAN FISIK</span><b>→</b><span>TES AWAL</span></div>
+<div class="card"><strong>Tes awal yang umum</strong><p>Darah lengkap dan apusan darah tepi, PT/INR, aPTT, fibrinogen; D-dimer bila ada indikasi klinis.</p></div>
+<div class="grid">
+<div class="card"><strong>Trombosit rendah</strong><p>Pastikan bukan clumping. Evaluasi produksi, destruksi, konsumsi, dan dilusi sesuai klinis.</p></div>
+<div class="card"><strong>PT/aPTT memanjang</strong><p>Periksa obat dan kualitas sampel; pertimbangkan mixing study dan pemeriksaan faktor.</p></div>
+<div class="card"><strong>Jumlah platelet normal + perdarahan mukosa</strong><p>Pertimbangkan vWF dan fungsi trombosit.</p></div>
+<div class="card"><strong>Dugaan DIC/trombosis</strong><p>Korelasikan trombosit, PT/aPTT, fibrinogen, D-dimer dan kondisi klinis.</p></div>
+</div>
+<div class="callout">Jangan menegakkan diagnosis hanya dari satu angka laboratorium. Selalu cocokkan hasil dengan riwayat, pemeriksaan fisik, obat, dan rentang rujukan setempat.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">21 • Cheat sheet</div><h2>CHEAT SHEET PK 2 HEMATO</h2>
+<div class="cheat"><strong>3 fase:</strong> Primer = trombosit; Sekunder = fibrin; Tersier = fibrinolisis.</div>
+<div class="cheat"><strong>Hemostasis primer:</strong> Vasokonstriksi → Adhesi (vWF/GPIb) → Aktivasi (ADP, TXA₂) → Agregasi (GPIIb/IIIa + fibrinogen).</div>
+<div class="cheat"><strong>Koagulasi:</strong> Intrinsik XII–XI–IX–VIII; Ekstrinsik TF/III–VII; Bersama X–V–II–I–XIII.</div>
+<div class="cheat"><strong>Tes:</strong> PT = ekstrinsik; aPTT = intrinsik; TT = fibrinogen jadi fibrin; D-dimer = fibrin cross-linked dipecah.</div>
+<div class="cheat"><strong>Mixing:</strong> koreksi = defisiensi faktor; tidak koreksi = inhibitor/antikoagulan.</div>
+<div class="cheat"><strong>Perdarahan:</strong> mukokutan/petekie → pikirkan vaskuler/platelet; otot/sendi → pikirkan faktor koagulasi.</div>
+<div class="cheat"><strong>Waspada:</strong> trombosit rendah + clumping pada apusan = pseudotrombositopenia mungkin terjadi.</div>
+</section>
+
+<section class="slide">
+<div class="kicker">22 • Nilai rujukan ringkas</div><h2>Angka yang sering ditanyakan</h2>
+<table><tr><th>Pemeriksaan</th><th>Nilai dalam materi</th></tr><tr><td>Trombosit</td><td>150.000–450.000/µL</td></tr><tr><td>Rumple Leed</td><td>Positif ≥10 petekie</td></tr><tr><td>BT Duke / Ivy</td><td>1–3 menit / 1–6 menit</td></tr><tr><td>CT slide / tabung</td><td>3–8 menit / 5–11 menit</td></tr><tr><td>PT</td><td>10–15 detik</td></tr><tr><td>aPTT</td><td>25–35 detik</td></tr><tr><td>TT</td><td>15–20 detik</td></tr><tr><td>D-dimer</td><td>Umumnya &lt;500 ng/mL FEU</td></tr><tr><td>MPV / PDW / IPF</td><td>7,4–10,4 fL / 9–13 fL / 1,1–6,1%</td></tr></table>
+<p class="note">Nilai tersebut adalah angka yang tercantum dalam materi praktikum dan/atau nilai umum. Rentang rujukan dapat berbeda menurut reagen, alat, metode, populasi, dan laboratorium.</p>
+</section>
+
+<section class="slide">
+<div class="kicker">23 • Kuis interaktif</div><h2>Uji pemahaman — 15 soal ABCDE</h2>
+<p>Pilih satu jawaban terbaik pada setiap soal. Setelah memilih, pembahasan akan muncul. Nilai akhir dihitung otomatis.</p>
+<div class="quizbox" id="quiz"></div>
+<div class="grid"><div class="card"><strong id="score">Skor: belum selesai</strong><p id="scoretext">Jawab seluruh soal untuk melihat hasil.</p></div><div class="card"><strong>Tips</strong><p>Kerjakan tanpa melihat cheat sheet terlebih dahulu, lalu ulangi soal yang salah.</p></div></div>
+<button class="nav" onclick="resetQuiz()">ULANGI KUIS</button>
+</section>
+
+<section class="slide">
+<div class="kicker">24 • Penutup</div><h2>Kesimpulan utama</h2>
+<p>Hemostasis adalah kerja terkoordinasi antara pembuluh darah, trombosit, faktor koagulasi, dan sistem fibrinolisis. Pemeriksaan laboratorium dipilih berdasarkan dugaan komponen yang terganggu.</p>
+<div class="grid"><div class="card"><strong>Primer</strong><p>Petekie dan perdarahan mukosa → evaluasi platelet/vaskuler.</p></div><div class="card"><strong>Sekunder</strong><p>Perdarahan otot/sendi → evaluasi faktor koagulasi.</p></div><div class="card"><strong>PT</strong><p>Jalur ekstrinsik dan bersama.</p></div><div class="card"><strong>aPTT</strong><p>Jalur intrinsik dan bersama.</p></div></div>
+<p class="end">Pahami alur mekanisme → pilih pemeriksaan → interpretasikan pola → korelasikan dengan klinis.</p>
+<p class="note">Sumber penyusunan: materi PK 2 Praktikum Hemostasis, Overview Praktikum Hemostasis, dan Pendekatan Diagnosis Laboratorium dalam Gangguan Hemostasis yang diberikan pengguna. Ikuti SOP serta nilai rujukan laboratorium masing-masing.</p>
+</section>
+
+</main>
+<div class="controls"><div class="ctrl"><button class="nav" id="prev" onclick="move(-1)">← BACK</button><div class="counter" id="counter">SLIDE 1 / 25</div><button class="nav" id="next" onclick="move(1)">NEXT →</button></div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let current=0;
+function show(n){current=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===current));document.getElementById('counter').textContent=`SLIDE ${current+1} / ${slides.length}`;document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===slides.length-1;document.getElementById('bar').style.width=((current+1)/slides.length*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
+function move(d){show(current+d)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')move(1);if(e.key==='ArrowLeft'||e.key==='PageUp')move(-1)});
+const questions=[
+["Komponen yang membentuk sumbat awal pada hemostasis primer adalah…",["Eritrosit","Trombosit","Fibrin","Plasmin","Albumin"],1,"Trombosit melakukan adhesi, aktivasi, dan agregasi untuk membentuk platelet plug."],
+["Protein yang membantu trombosit melekat pada kolagen subendotel adalah…",["Faktor X","Fibrinogen","von Willebrand factor","Plasmin","Protein C"],2,"vWF menjadi penghubung antara kolagen yang terekspos dan reseptor GPIb trombosit."],
+["Reseptor trombosit yang berikatan dengan fibrinogen saat agregasi adalah…",["GPIb","GPIIb/IIIa","TFPI","PAR-1 saja","GPIa saja"],1,"GPIIb/IIIa mengikat fibrinogen yang menjembatani trombosit satu dengan lainnya."],
+["Jalur koagulasi yang terutama dinilai dengan pemeriksaan PT adalah…",["Intrinsik","Ekstrinsik dan bersama","Fibrinolisis","Adhesi platelet","Agregasi platelet"],1,"PT menilai jalur ekstrinsik, terutama Faktor VII, dan jalur bersama."],
+["Faktor yang paling khas terkait jalur intrinsik adalah…",["VII","III","VIII","XIII saja","V saja"],2,"Faktor VIII bersama IX berperan dalam kompleks tenase intrinsik; aPTT menilai jalur ini."],
+["Seorang pasien mengalami hemartrosis berulang, PT normal dan aPTT memanjang. Diagnosis yang perlu dipikirkan adalah…",["ITP","Hemofilia","Purpura vaskuler","Trombositosis reaktif","Defisiensi besi"],1,"Hemofilia A atau B mengganggu jalur intrinsik sehingga aPTT memanjang dan dapat menimbulkan perdarahan sendi."],
+["Hasil PT memanjang dengan aPTT normal paling mengarahkan pada gangguan…",["Faktor VII","Faktor VIII","Faktor IX","Faktor XII","Fungsi trombosit"],0,"Faktor VII merupakan faktor utama jalur ekstrinsik yang dinilai oleh PT."],
+["Pada mixing study, aPTT yang memendek/mengkoreksi setelah dicampur plasma normal menunjukkan kemungkinan…",["Inhibitor kuat","Defisiensi faktor koagulasi","Trombositopenia","D-dimer meningkat","Vaskulitis"],1,"Plasma normal menyumbang faktor yang kurang sehingga waktu pembekuan membaik."],
+["D-dimer terbentuk dari pemecahan…",["Fibrinogen bebas","Fibrin yang telah mengalami cross-link","Trombosit","Kolagen","Faktor VII"],1,"D-dimer merupakan produk pemecahan fibrin yang telah distabilkan oleh ikatan silang Faktor XIIIa."],
+["Jumlah trombosit 65.000/µL disertai clumping trombosit pada apusan darah tepi dapat menunjukkan…",["Trombositosis","Pseudotrombositopenia","Hemofilia A","Defisiensi Faktor VII","Disfibrinogenemia"],1,"Clumping, sering berkaitan dengan EDTA, dapat menyebabkan hitung trombosit rendah palsu."],
+["Pemeriksaan yang menilai fragilitas kapiler adalah…",["PT","aPTT","Rumple Leed","TT","Mixing study"],2,"Rumple Leed menilai ketahanan kapiler terhadap peningkatan tekanan intrakapiler."],
+["Pemeriksaan yang secara langsung menilai kemampuan trombosit beragregasi adalah…",["Platelet aggregometry","D-dimer","PT","TT","Fibrinogen saja"],0,"Aggregometry mengevaluasi respons agregasi trombosit terhadap agonis."],
+["Seorang pasien mengalami perdarahan mukosa, jumlah trombosit normal, PT normal, dan aPTT dapat normal. Kelainan yang perlu dievaluasi adalah…",["Von Willebrand disease","Hemofilia B berat saja","Defisiensi Faktor VII","DIC pasti","Trombositosis klonal"],0,"vWD mengganggu adhesi trombosit; aPTT dapat normal atau memanjang tergantung kadar Faktor VIII."],
+["Pemeriksaan TT terutama mengevaluasi…",["Aktivasi Faktor VII","Perubahan fibrinogen menjadi fibrin","Jumlah trombosit","Adhesi trombosit","Aktivasi plasminogen"],1,"Trombin ditambahkan ke plasma untuk menilai pembentukan fibrin dari fibrinogen."],
+["Pasien dengan dugaan DIC dapat menunjukkan pola…",["Trombosit meningkat, D-dimer turun","Trombosit turun, D-dimer meningkat, PT dapat memanjang","PT selalu normal dan D-dimer negatif","aPTT selalu memendek","Hanya MPV meningkat"],1,"DIC melibatkan aktivasi koagulasi dan fibrinolisis; trombosit dapat terkonsumsi, D-dimer meningkat, dan PT/aPTT dapat memanjang."]
+];
+let answers=Array(questions.length).fill(null);
+function renderQuiz(){const root=document.getElementById('quiz');let idx=questions.findIndex((q,i)=>answers[i]===null);if(idx<0)idx=questions.length-1;let q=questions[idx];root.innerHTML=`<div class="qhead"><span>SOAL ${idx+1} DARI ${questions.length}</span><span>${answers.filter(a=>a!==null).length} TERJAWAB</span></div><h3 style="margin-top:13px;color:#3a111b">${q[0]}</h3>${q[1].map((o,i)=>`<button class="option ${answers[idx]===i?(i===q[2]?'correct':'wrong'):''}" ${answers[idx]!==null?'disabled':''} onclick="choose(${idx},${i})">${'ABCDE'[i]}. ${o}</button>`).join('')}<div class="feedback ${answers[idx]!==null?'show':''}">${answers[idx]!==null?`<b>${answers[idx]===q[2]?'Benar!':'Belum tepat.'}</b> Jawaban: ${'ABCDE'[q[2]]}. ${q[1][q[2]]}.<br>${q[3]}`:''}</div><div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="nav" ${idx===0?'disabled':''} onclick="jumpQ(${idx-1})">SOAL SEBELUMNYA</button><button class="nav" ${answers[idx]===null?'disabled':''} onclick="jumpQ(${Math.min(idx+1,questions.length-1)})">${idx===questions.length-1?'LIHAT HASIL':'SOAL BERIKUTNYA'}</button></div>`;updateScore();}
+function choose(q,i){if(answers[q]!==null)return;answers[q]=i;renderQuiz();}
+function jumpQ(n){renderQuiz();let root=document.getElementById('quiz');let q=questions[n];root.innerHTML=`<div class="qhead"><span>SOAL ${n+1} DARI ${questions.length}</span><span>${answers.filter(a=>a!==null).length} TERJAWAB</span></div><h3 style="margin-top:13px;color:#3a111b">${q[0]}</h3>${q[1].map((o,i)=>`<button class="option ${answers[n]===i?(i===q[2]?'correct':'wrong'):''}" ${answers[n]!==null?'disabled':''} onclick="choose(${n},${i})">${'ABCDE'[i]}. ${o}</button>`).join('')}<div class="feedback ${answers[n]!==null?'show':''}">${answers[n]!==null?`<b>${answers[n]===q[2]?'Benar!':'Belum tepat.'}</b> Jawaban: ${'ABCDE'[q[2]]}. ${q[1][q[2]]}.<br>${q[3]}`:''}</div><div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="nav" ${n===0?'disabled':''} onclick="jumpQ(${n-1})">SOAL SEBELUMNYA</button><button class="nav" ${answers[n]===null?'disabled':''} onclick="jumpQ(${Math.min(n+1,questions.length-1)})">${n===questions.length-1?'LIHAT HASIL':'SOAL BERIKUTNYA'}</button></div>`;updateScore();}
+function updateScore(){let done=answers.every(a=>a!==null);let correct=answers.reduce((s,a,i)=>s+(a===questions[i][2]?1:0),0);document.getElementById('score').textContent=done?`Skor: ${correct}/${questions.length} (${Math.round(correct/questions.length*100)}%)`:`Skor: ${answers.filter(a=>a!==null).length}/${questions.length} terjawab`;document.getElementById('scoretext').textContent=done?'Kuis selesai. Tinjau kembali pembahasan soal yang belum tepat.':'Jawab seluruh soal untuk melihat hasil akhir.';}
+function resetQuiz(){answers=Array(questions.length).fill(null);renderQuiz();}
+renderQuiz();show(0);
+</script>
+</body></html>
